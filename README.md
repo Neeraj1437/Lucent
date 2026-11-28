@@ -51,4 +51,4 @@ The theme source is in [`src/`](src). To make the `.pthm` package, run Playnite'
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Fonts and the startup chime keep their own licences, listed there.
+MIT, see [LICENSE](LICENSE). Fonts and the startup chime keep their own licences, listed in [NOTICE.md](NOTICE.md).
