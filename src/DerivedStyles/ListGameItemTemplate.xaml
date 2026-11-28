@@ -1,0 +1,100 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    mc:Ignorable="d">
+
+    <!-- Portrait poster tile: the game's cover art fills a rounded 2:3 glass card.
+         Focus: no frame. The card lifts on a soft shadow and a small light bar glows underneath it. -->
+    <Style x:Key="ListGameItemTemplate" TargetType="{x:Type GameListItem}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GameListItem}">
+                    <Grid>
+
+                        <!-- ===== light bar under the focused card (stays put while the card lifts) ===== -->
+                        <Border x:Name="LightBar" Width="56" Height="5" CornerRadius="2.5" Background="White"
+                                VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,-16"
+                                IsHitTestVisible="False" Opacity="0">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="LightBarScale" ScaleX="0.4" CenterX="28" />
+                            </Border.RenderTransform>
+                            <Border.Effect>
+                                <DropShadowEffect Color="White" BlurRadius="12" ShadowDepth="0" Opacity="0.9" />
+                            </Border.Effect>
+                        </Border>
+
+                        <!-- ===== the card, which lifts when focused ===== -->
+                        <Grid x:Name="Card">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="CardLift" Y="0" />
+                            </Grid.RenderTransform>
+
+                            <!-- shadow the lifted card casts -->
+                            <Border x:Name="LiftShadow" CornerRadius="14" Background="Black" Margin="6,16,6,-8"
+                                    IsHitTestVisible="False" Opacity="0">
+                                <Border.Effect>
+                                    <BlurEffect Radius="22" RenderingBias="Performance" />
+                                </Border.Effect>
+                            </Border>
+
+                            <Border x:Name="CardMask" CornerRadius="14" Background="Black" />
+                            <Grid Background="#FF1C1C20">
+                                <Grid.OpacityMask>
+                                    <VisualBrush Visual="{Binding ElementName=CardMask}" />
+                                </Grid.OpacityMask>
+                                <!-- cover art -->
+                                <Image x:Name="PART_ImageCover"
+                                       RenderOptions.BitmapScalingMode="Fant"
+                                       Stretch="UniformToFill"
+                                       VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <Border Background="#99000000" x:Name="BorderDarken" Visibility="Collapsed" />
+                            </Grid>
+
+                            <!-- glass rim -->
+                            <Border CornerRadius="14" BorderThickness="1"
+                                    BorderBrush="{DynamicResource GlassBorderBrush}" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsFocused, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CardLift" Storyboard.TargetProperty="Y" To="-10" Duration="0:0:0.35">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="LiftShadow" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.35" />
+                                        <DoubleAnimation Storyboard.TargetName="LightBar" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3" />
+                                        <DoubleAnimation Storyboard.TargetName="LightBarScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.4">
+                                            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CardLift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.25">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="LiftShadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+                                        <DoubleAnimation Storyboard.TargetName="LightBar" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                        <DoubleAnimation Storyboard.TargetName="LightBarScale" Storyboard.TargetProperty="ScaleX" To="0.4" Duration="0:0:0.15" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsInstalled}" Value="False" />
+                                <Condition Binding="{Settings Fullscreen.DarkenUninstalledGamesGrid}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="BorderDarken" />
+                        </MultiDataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

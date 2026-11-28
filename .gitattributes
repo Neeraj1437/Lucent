@@ -1,0 +1,4 @@
+# GitHub's language bar: count the theme's XAML (ignored by default as "data")
+# and leave out Playnite's tiny template description page.
+*.xaml linguist-detectable=true
+src/DescriptionView.html linguist-detectable=false

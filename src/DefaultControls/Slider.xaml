@@ -1,0 +1,176 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="SliderTrackButton" TargetType="{x:Type RepeatButton}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="true" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Thumb: the same white bubble knob as the settings toggles, with a soft shadow and a glossy top -->
+    <Style x:Key="SliderThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Grid Width="{TemplateBinding Width}" Height="{TemplateBinding Height}">
+                        <!-- soft contact shadow -->
+                        <Ellipse Margin="-1,1,-1,-3">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#59000000" Offset="0.7" />
+                                    <GradientStop Color="#00000000" Offset="1" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <Ellipse Stroke="#59000000" StrokeThickness="0.5">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush GradientOrigin="0.35,0.3">
+                                    <GradientStop Color="#FFFFFFFF" Offset="0" />
+                                    <GradientStop Color="#FFEDEEF2" Offset="0.65" />
+                                    <GradientStop Color="#FFC5C8D0" Offset="1" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <!-- glossy top reflection -->
+                        <Ellipse Margin="5,2,5,13" IsHitTestVisible="False">
+                            <Ellipse.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#CCFFFFFF" Offset="0" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Panel.ZIndex="-1" (settings rows; not Tag, Playnite shows a Tag as the help text): the focus bubble covers the whole row (label, value and slider),
+         exactly like the toggle rows. Otherwise it is a capsule around the slider only. -->
+    <Style TargetType="Slider">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="{TemplateBinding Background}">
+                        <!-- capsule around the slider (sliders outside the settings rows) -->
+                        <Grid x:Name="Wob" Margin="-14,-5,-14,-5" RenderTransformOrigin="0.5,0.5" Visibility="Hidden" IsHitTestVisible="False">
+                            <Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
+                            <Border CornerRadius="24" BorderThickness="1.5"
+                                    BorderBrush="{DynamicResource GlassLensRimBrush}"
+                                    Background="{DynamicResource GlassFillFocusBrush}" />
+                            <ContentControl Style="{DynamicResource GlassLensFX}" Tag="24" />
+                            <ContentControl Style="{DynamicResource DropletFX}" Tag="24" />
+                        </Grid>
+                        <!-- full-row bubble: as wide as the settings row (DockPanel), right edge on the row's right edge -->
+                        <Canvas Width="0" HorizontalAlignment="Right" ClipToBounds="False" IsHitTestVisible="False">
+                            <Grid x:Name="RowWob" Canvas.Right="-24" Canvas.Top="-6.5" Height="51"
+                                  Width="{Binding ActualWidth, RelativeSource={RelativeSource FindAncestor, AncestorType=DockPanel}, FallbackValue=330}"
+                                  RenderTransformOrigin="0.5,0.5" Visibility="Hidden">
+                                <Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
+                                <Border x:Name="RowBubble" Margin="12,0,12,0" CornerRadius="26" BorderThickness="1.5"
+                                        BorderBrush="{DynamicResource GlassBorderBrush}"
+                                        Background="{DynamicResource GlassFillBrush}" />
+                                <ContentControl Margin="12,0,12,0" Style="{DynamicResource GlassLensFX}" Tag="26" />
+                                <ContentControl Margin="12,0,12,0" Style="{DynamicResource DropletFX}" Tag="26" />
+                            </Grid>
+                        </Canvas>
+                        <!-- empty track: thin clear bubble tube -->
+                        <Border Height="10" CornerRadius="5" Background="{DynamicResource GlassFillBrush}"
+                                BorderThickness="1" BorderBrush="#66FFFFFF" />
+                        <!-- filled part: runs 13px (half the knob) past the knob's edge so it reaches under the
+                             knob's centre; otherwise a wedge of empty track shows beside the round knob -->
+                        <Grid HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=ButtonDecrease}">
+                            <Border Height="10" CornerRadius="5" VerticalAlignment="Center" Margin="0,0,-13,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#FFFFFFFF" Offset="0" />
+                                        <GradientStop Color="#CCE6E9F0" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                        <Track x:Name="PART_Track" Margin="0,6,0,6">
+                            <Track.Thumb>
+                                <Thumb Width="26" Height="26" Style="{DynamicResource SliderThumb}" />
+                            </Track.Thumb>
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="ButtonDecrease"
+                                              Style="{StaticResource SliderTrackButton}"
+                                              Command="Slider.DecreaseLarge" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton x:Name="ButtonIncrease"
+                                              Style="{StaticResource SliderTrackButton}"
+                                              Command="Slider.IncreaseLarge" />
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- capsule (slider that is not a settings row) -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsFocused" Value="True" />
+                                <Condition Property="Panel.ZIndex" Value="0" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="Wob" />
+                            <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.04" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.9" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                            </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="Panel.ZIndex" Value="0" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="Wob" />
+                        </MultiTrigger>
+                        <!-- settings row: hover = clear glass, focus = brighter glass (same as the toggle rows) -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="Panel.ZIndex" Value="-1" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="RowWob" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsFocused" Value="True" />
+                                <Condition Property="Panel.ZIndex" Value="-1" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="RowWob" />
+                            <Setter Property="Background" Value="{DynamicResource GlassFillFocusBrush}" TargetName="RowBubble" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource GlassLensRimBrush}" TargetName="RowBubble" />
+                            <MultiTrigger.EnterActions><BeginStoryboard><Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="RowWob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.03" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="RowWob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.9" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                            </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="SliderEx" BasedOn="{StaticResource {x:Type Slider}}">
+    </Style>
+</ResourceDictionary>

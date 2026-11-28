@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Lucent fonts. This file is loaded from Constants.xaml with {ThemeFile}, so the
+         "./#Family" paths below resolve to this Typefaces folder wherever the theme is installed.
+         Dela Gothic One (big game titles) and Archivo SemiExpanded (all UI text), both SIL OFL 1.1. -->
+    <FontFamily x:Key="GlassFontTitle">./#Dela Gothic One, Segoe UI</FontFamily>
+    <FontFamily x:Key="GlassFont">./#Archivo SemiExpanded, Segoe UI</FontFamily>
+    <FontFamily x:Key="GlassFontText">./#Archivo SemiExpanded, Segoe UI</FontFamily>
+    <!-- Override the stock font keys so every built-in menu uses the same font -->
+    <FontFamily x:Key="FontTitilliumWeb">./#Archivo SemiExpanded, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontTitilliumWebLight">./#Archivo SemiExpanded, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontTitilliumWebBold">./#Archivo SemiExpanded, Segoe UI</FontFamily>
+</ResourceDictionary>

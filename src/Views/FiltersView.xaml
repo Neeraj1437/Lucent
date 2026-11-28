@@ -1,0 +1,164 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="FilterPanelNagivationButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Padding" Value="16,9,16,9" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Margin" Value="6,2,6,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- 12px side room: the focus wobble stretches the bubble up to ~5% wider; without room the ends get clipped flat -->
+                    <Grid x:Name="Wob" Margin="8,1,8,1" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
+                        <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="22" BorderThickness="1.2" BorderBrush="Transparent">
+                            <DockPanel Margin="{TemplateBinding Padding}">
+                                <TextBlock Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                           DockPanel.Dock="Right" Foreground="{TemplateBinding Foreground}" Opacity="0.75"
+                                           FontSize="15" VerticalAlignment="Center" />
+                                <TextBlock Style="{DynamicResource TextBlockBaseStyle}" DockPanel.Dock="Left"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                    <ContentPresenter />
+                                </TextBlock>
+                            </DockPanel>
+                        </Border>
+                        <Grid x:Name="Drop" IsHitTestVisible="False" Visibility="Collapsed"><ContentControl Style="{DynamicResource GlassLensFX}" Tag="22" /><ContentControl Style="{DynamicResource DropletFX}" Tag="22" /></Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource GlassFillFocusBrush}" />
+                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource GlassLensRimBrush}" />
+                            <Setter TargetName="Drop" Property="Visibility" Value="Visible" />
+                            <!-- jelly wobble on focus, same as the filter tabs -->
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.05" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.9" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                            </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource GlassFillBrush}" />
+                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+                            <Setter TargetName="Drop" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="{StaticResource True}">
+                            <Setter Property="Foreground" Value="{DynamicResource GlyphLightBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FilterItemtSelectionStyle" TargetType="CheckBoxEx" BasedOn="{StaticResource {x:Type CheckBoxEx}}">
+        <Setter Property="Margin" Value="6,2,6,2" />
+    </Style>
+
+    <Style x:Key="FilterPanelCheckBoxEx" TargetType="CheckBoxEx" BasedOn="{StaticResource {x:Type CheckBoxEx}}">
+        <Setter Property="Margin" Value="6,2,6,2" />
+    </Style>
+
+    <Style x:Key="FilterPanelButtonEx" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
+        <Setter Property="Margin" Value="6,2,6,2" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="{StaticResource True}">
+                <Setter Property="Foreground" Value="{DynamicResource GlyphLightBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="FilterPanelComboBoxEx" TargetType="ComboBoxEx" BasedOn="{StaticResource {x:Type ComboBoxEx}}">
+        <Setter Property="Margin" Value="12,4,12,4" />
+    </Style>
+
+    <Style x:Key="FilterPanelText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+        <Setter Property="Margin" Value="18,16,18,6" />
+    </Style>
+
+    <Style x:Key="FilterPanelFilterPresetActionButton" TargetType="ButtonEx" BasedOn="{StaticResource {x:Type ButtonEx}}">
+        <Setter Property="Margin" Value="6,2,6,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
+    <DataTemplate x:Key="FilterPanelAddPresetTemplate">
+        <TextBlock Text="&#xee00;" TextAlignment="Center"
+                   FontFamily="{DynamicResource FontIcoFont}"
+                   FontSize="20" Foreground="{DynamicResource TextBrush}"
+                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FilterPanelRenamePresetTemplate">
+        <TextBlock Text="&#xec55;" TextAlignment="Center"
+                   FontFamily="{DynamicResource FontIcoFont}"
+                   FontSize="20" Foreground="{DynamicResource TextBrush}"
+                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FilterPanelRemovePresetTemplate">
+        <TextBlock Text="&#xec53;" TextAlignment="Center"
+                   FontFamily="{DynamicResource FontIcoFont}"
+                   FontSize="20" Foreground="{DynamicResource TextBrush}"
+                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </DataTemplate>
+
+    <!-- floating glass sheet for the filter panels (like the settings sheet) -->
+    <Style x:Key="FilterGlassSheet" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GlassPanelDeepBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassPanelRimBrush}" />
+        <Setter Property="BorderThickness" Value="1.2" />
+        <Setter Property="CornerRadius" Value="40" />
+        <Setter Property="Margin" Value="28,8,0,26" />
+        <Setter Property="Padding" Value="10,18,10,18" />
+    </Style>
+
+    <Style TargetType="{x:Type Filters}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Filters}">
+                    <Border Style="{DynamicResource FilterGlassSheet}" MinWidth="{DynamicResource FilterPanelWidth}">
+                        <ItemsControlEx x:Name="PART_ItemsHost" Focusable="False"
+                                        KeyboardNavigation.DirectionalNavigation="Once">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.Template>
+                                <ControlTemplate>
+                                    <ScrollViewer Focusable="False"
+                                                  HorizontalScrollBarVisibility="Disabled"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  CanContentScroll="True">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                        </ItemsControlEx>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+            <!-- glass sheet: slides in from the left, the free right edge settles with a little jelly -->
+        <Setter Property="RenderTransformOrigin" Value="0,0.5" />
+        <Setter Property="RenderTransform"><Setter.Value><TransformGroup><ScaleTransform /><TranslateTransform /></TransformGroup></Setter.Value></Setter>
+        <Style.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)" From="-380" To="0" Duration="0:0:0.36"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.22" />
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><EasingDoubleKeyFrame KeyTime="0:0:0.000" Value="1.0000"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.180" Value="1.0042"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.360" Value="1.0120"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.620" Value="0.9986"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.860" Value="1.0000"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames>
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><EasingDoubleKeyFrame KeyTime="0:0:0.000" Value="1.0000"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.180" Value="0.9983"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.360" Value="0.9952"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.620" Value="1.0006"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:0.860" Value="1.0000"><EasingDoubleKeyFrame.EasingFunction><SineEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

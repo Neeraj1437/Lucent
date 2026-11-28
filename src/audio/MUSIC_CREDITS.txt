@@ -1,0 +1,9 @@
+Background music (background.ogg): 'Lucent Home' - original ambient loop in G major made for this theme,
+keyed to the startup chime. It starts with 2.4 s of silence and a fade-in so the music begins after the
+startup animation, then loops seamlessly (144 s loop, OGG LOOPSTART/LOOPLENGTH tags).
+
+Startup sound (startup_chime.wav): 'Game Sound - Chime' by gh0stfounder - CC0 1.0 (public domain)
+https://freesound.org/people/gh0stfounder/sounds/853090/
+(trimmed, levelled and delayed 0.9 s to land with the intro's ring flash)
+
+Menu sounds (navigation.wav, activation.wav): "felt" set - original soft felt-mallet sounds in G major, made for this theme.

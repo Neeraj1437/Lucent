@@ -1,0 +1,614 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    mc:Ignorable="d">
+
+    <!-- Small outlined tag (year, store) like the rating tag on TV apps -->
+    <Style x:Key="OutlineTag" TargetType="Border">
+        <Setter Property="BorderBrush" Value="#B3FFFFFF" />
+        <Setter Property="BorderThickness" Value="1.2" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Padding" Value="7,1,7,2" />
+        <Setter Property="Margin" Value="12,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="OutlineTagText" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="FontFamily" Value="{DynamicResource GlassFont}" />
+        <Setter Property="Foreground" Value="#E6FFFFFF" />
+    </Style>
+    <Style x:Key="GlassIcon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+        <Setter Property="Foreground" Value="#CCFFFFFF" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,2,9,0" />
+    </Style>
+
+    <Style TargetType="{x:Type Main}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Main}">
+                    <Grid x:Name="PART_MainHost"
+                          d:DesignWidth="{StaticResource DesignWidth}"
+                          d:DesignHeight="{StaticResource DesignHeight}"
+                          d:DataContext="{x:Static DesignMainViewModel.DesignIntance}">
+                        <Grid x:Name="PART_ViewHost" Background="{DynamicResource MainBackgourndBrush}" ClipToBounds="True" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                            </Grid.RenderTransform>
+                            <Grid.Triggers>
+                                <!-- startup: revealed as the intro orb dissolves -->
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:1.95" Value="0" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1.06" />
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:1.95" Value="1.06" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:2.9" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)">
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1.06" />
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:1.95" Value="1.06" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:2.9" Value="1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            </DoubleAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Grid.Triggers>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />   <!-- top navigation -->
+                                <RowDefinition Height="*" />      <!-- hero info + row -->
+                            </Grid.RowDefinitions>
+                            <!-- ===== 0. Lens source: hidden copy of the background (blurred fill + softly blurred art), screen-sized.
+                                 Glass shapes show it pinned 1:1 to the real background, bent at their rims like clear water/glass.
+                                 (Clipped to nothing, so it is never drawn on screen itself.) ===== -->
+                            <Canvas Grid.RowSpan="2" Width="0" Height="0" ClipToBounds="True"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+                                <Grid x:Name="GlassLensSource" ClipToBounds="True"
+                                      Width="{Binding ActualWidth, ElementName=PART_ViewHost}"
+                                      Height="{Binding ActualHeight, ElementName=PART_ViewHost}">
+                                    <Grid.CacheMode><BitmapCache /></Grid.CacheMode>
+                                    <FadeImage SourceUpdateDelay="300" Source="{Binding Source, ElementName=PART_ImageBackground}"
+                                               IsBlurEnabled="True" BlurAmount="60" HighQualityBlur="True"
+                                               Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
+                                        <FadeImage.RenderTransform>
+                                            <ScaleTransform ScaleX="1.15" ScaleY="1.15" />
+                                        </FadeImage.RenderTransform>
+                                    </FadeImage>
+                                    <Border Background="#2E050506" />
+                                    <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                                        <FadeImage SourceUpdateDelay="300" Source="{Binding Source, ElementName=PART_ImageBackground}"
+                                                   IsBlurEnabled="True" BlurAmount="3" HighQualityBlur="True"
+                                                   Width="1920" Height="1200" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center"
+                                                   RenderOptions.BitmapScalingMode="Fant">
+                                            <FadeImage.ImageOpacityMask>
+                                                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                                    <GradientStop Color="#FF000000" Offset="0.6" />
+                                                    <GradientStop Color="#00000000" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </FadeImage.ImageOpacityMask>
+                                        </FadeImage>
+                                    </Viewbox>
+                                    <!-- lens source: same scrims as the real background, so the glass is as bright as what is behind it -->
+                                    <Border IsHitTestVisible="False">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                <GradientStop Color="#B3050506" Offset="0" />
+                                                <GradientStop Color="#4D050506" Offset="0.3" />
+                                                <GradientStop Color="#00050506" Offset="0.55" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border IsHitTestVisible="False">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                                <GradientStop Color="#66050506" Offset="0" />
+                                                <GradientStop Color="#00050506" Offset="0.16" />
+                                                <GradientStop Color="#00050506" Offset="0.55" />
+                                                <GradientStop Color="#8C050506" Offset="0.8" />
+                                                <GradientStop Color="#E6050506" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                            </Canvas>
+
+                            <!-- background layers cached as one bitmap: the big blurs are drawn once per game change,
+                                 not again every time something moves on top -->
+                            <Grid Grid.RowSpan="2" IsHitTestVisible="False">
+                                <Grid.CacheMode><BitmapCache /></Grid.CacheMode>
+                            <!-- ===== 1. Ambient colour from the selected game's cover (shows when a game has no background art) ===== -->
+                            <Grid Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+                                <FadeImage x:Name="AmbientGlow" SourceUpdateDelay="300"
+                                           Source="{Binding SelectedGame.CoverImageObjectCached}"
+                                           IsBlurEnabled="True" BlurAmount="100" HighQualityBlur="True"
+                                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                           RenderTransformOrigin="0.5,0.5">
+                                    <FadeImage.RenderTransform>
+                                        <ScaleTransform ScaleX="1.6" ScaleY="1.6" />
+                                    </FadeImage.RenderTransform>
+                                </FadeImage>
+                                <Border Background="#7A050506" />
+                            </Grid>
+
+                            <!-- ===== 2a. Blurred fill: the same art, enlarged and heavily blurred, covers the whole screen
+                                 so there is never a black band, whatever the art's shape or how many games there are ===== -->
+                            <Grid Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+                                <FadeImage SourceUpdateDelay="300" Source="{Binding Source, ElementName=PART_ImageBackground}"
+                                           IsBlurEnabled="True" BlurAmount="60" HighQualityBlur="True"
+                                           Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
+                                    <FadeImage.RenderTransform>
+                                        <ScaleTransform ScaleX="1.15" ScaleY="1.15" />
+                                    </FadeImage.RenderTransform>
+                                </FadeImage>
+                                <Border Background="#59050506" />
+                            </Grid>
+
+                            <!-- ===== 2b. Hero art: the whole image, full width, pinned to the top, never cropped;
+                                 its bottom melts into the blurred fill ===== -->
+                            <Viewbox Grid.RowSpan="2" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Top" IsHitTestVisible="False">
+                                <!-- fixed 1920x1200 frame: art of any size fits the width, pinned to the top. Never let the art set
+                                     the frame size: the crossfade holds two images at once and mixed sizes made it zoom and slide.
+                                     The bottom fade is per image (ImageOpacityMask), so 16:9 art melts at its own bottom edge -->
+                                <FadeImage x:Name="PART_ImageBackground" IsHitTestVisible="False"
+                                           Width="1920" Height="1200" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="Fant">
+                                    <FadeImage.ImageOpacityMask>
+                                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                            <GradientStop Color="#FF000000" Offset="0.6" />
+                                            <GradientStop Color="#00000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </FadeImage.ImageOpacityMask>
+                                </FadeImage>
+                            </Viewbox>
+
+                            <!-- ===== 3. Scrims: soft on the left for the title, deep at the bottom for the row ===== -->
+                            <Border Grid.RowSpan="2" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                        <GradientStop Color="#B3050506" Offset="0" />
+                                        <GradientStop Color="#4D050506" Offset="0.3" />
+                                        <GradientStop Color="#00050506" Offset="0.55" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border Grid.RowSpan="2" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                        <GradientStop Color="#66050506" Offset="0" />
+                                        <GradientStop Color="#00050506" Offset="0.16" />
+                                        <GradientStop Color="#00050506" Offset="0.55" />
+                                        <GradientStop Color="#8C050506" Offset="0.8" />
+                                        <GradientStop Color="#E6050506" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
+                            </Grid>
+
+                            <!-- ===== 4. Top navigation ===== -->
+                            <Grid Grid.Row="0" Margin="64,24,64,0" Height="76">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- centred glass capsule: tabs + search + filter -->
+                                <!-- liquid-glass capsule: soft shadow, clear body, specular top, bright rim;
+                                     inner items are inset 7px with radius 25 so they nest concentrically -->
+                                <Grid Grid.Column="1" Height="76">
+                                    <!-- lens: the background seen through a liquid-glass capsule (pinned to the real background) -->
+<Border Margin="12.8" CornerRadius="25.2" Opacity="0.92" IsHitTestVisible="False"><Border.Background><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.73016,1.5,2.52381" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="1.0300" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.Background></Border>
+<Border Margin="10" CornerRadius="28" BorderThickness="5.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.60714,1.5,2.32143" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.9914" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+<Border Margin="6" CornerRadius="32" BorderThickness="5.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.46875,1.5,2.09375" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.9369" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+<Border Margin="3" CornerRadius="35" BorderThickness="4.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.38571,1.5,1.95714" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.8687" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+<Border Margin="0" CornerRadius="38" BorderThickness="4.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.31579,1.5,1.84211" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.8063" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+                                    <!-- tinted glass: a light smoke, deepest behind the text, keeps white labels readable on bright art -->
+                                    <Border CornerRadius="38" IsHitTestVisible="False">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#1A050608" Offset="0" />
+                                                <GradientStop Color="#33050608" Offset="0.5" />
+                                                <GradientStop Color="#1F050608" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border CornerRadius="38" Background="{DynamicResource GlassFillBrush}" />
+                                    <Border CornerRadius="38" BorderThickness="1" BorderBrush="{DynamicResource GlassBorderBrush}" />
+                                    <ContentControl Style="{DynamicResource GlassLensFX}" Tag="38" />
+                                    <ContentControl Style="{DynamicResource DropletFX}" Tag="38" />
+                                    <StackPanel Orientation="Horizontal" Margin="14,0,12,0" VerticalAlignment="Center">
+                                        <FilterPresetSelector x:Name="PART_FilterPresetSelector" VerticalAlignment="Center" />
+                                        <ButtonEx x:Name="PART_ButtonSearch" Style="{DynamicResource NavIconButton}"
+                                                  Content="&#xE721;" Margin="14,0,4,0" />
+                                        <ButtonEx x:Name="PART_ButtonFilter" Style="{DynamicResource NavIconButton}"
+                                                  Content="&#xE71C;" Margin="2,0,2,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- right: status + round buttons -->
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <StackPanel x:Name="PART_ElemProgressIndicator" Orientation="Horizontal"
+                                                VerticalAlignment="Center" Margin="0,0,18,0">
+                                        <TextBlock x:Name="PART_TextProgressTooltip"
+                                                   Margin="0,0,10,0" FontSize="17" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextBrushDark}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"/>
+                                        <ContentControl Style="{DynamicResource ProgressIndicator}" Focusable="False"
+                                                        Height="26" Width="26" VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <ContentControl x:Name="PART_ElemBatteryStatus" Effect="{DynamicResource GlassTextHalo}" CacheMode="BitmapCache" Focusable="False" FontSize="24"
+                                                    VerticalAlignment="Center" Margin="0,0,6,0">
+                                        <ContentControl.Style>
+                                            <Style TargetType="ContentControl">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PowerStatus.Charge}" Value="Critical">
+                                                        <Setter Property="Content" Value="{DynamicResource BatteryStatusCritical}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding PowerStatus.Charge}" Value="Low">
+                                                        <Setter Property="Content" Value="{DynamicResource BatteryStatusLow}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding PowerStatus.Charge}" Value="Medium">
+                                                        <Setter Property="Content" Value="{DynamicResource BatteryStatusMedium}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding PowerStatus.Charge}" Value="High">
+                                                        <Setter Property="Content" Value="{DynamicResource BatteryStatusHigh}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding PowerStatus.IsCharging}" Value="True">
+                                                        <Setter Property="Content" Value="{DynamicResource BatteryStatusCharging}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ContentControl.Style>
+                                    </ContentControl>
+                                    <TextBlock x:Name="PART_TextBatteryPercentage" Effect="{DynamicResource GlassTextHalo}" CacheMode="BitmapCache" Style="{DynamicResource TextBlockBaseStyle}"
+                                               FontSize="18" Foreground="{DynamicResource TextBrushDark}"
+                                               VerticalAlignment="Center" Margin="0,0,16,0" />
+                                    <TextBlock x:Name="PART_TextClock" Effect="{DynamicResource GlassTextHalo}" CacheMode="BitmapCache" Style="{DynamicResource TextBlockBaseStyle}"
+                                               FontFamily="{DynamicResource GlassFont}" FontWeight="Normal" FontSize="22"
+                                               VerticalAlignment="Center" Margin="0,0,18,0" />
+
+                                    <ButtonEx x:Name="PART_ButtonProgramUpdate" Margin="0,0,10,0"
+                                              Style="{DynamicResource ButtonTopMenu}">
+                                        <ButtonEx.Content>
+                                            <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       Foreground="{DynamicResource TextBrush}" FontSize="20" />
+                                        </ButtonEx.Content>
+                                    </ButtonEx>
+
+                                    <ButtonEx x:Name="PART_ButtonNotifications" Margin="0,0,10,0">
+                                        <Button.Content>
+                                            <Grid>
+                                                <TextBlock Text="&#xEA8F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                           Foreground="{DynamicResource TextBrush}" FontSize="20" />
+                                                <Ellipse Width="9" Height="9" Fill="#FFFF453A"
+                                                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0" />
+                                            </Grid>
+                                        </Button.Content>
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource ButtonTopMenu}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Api Notifications.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </ButtonEx>
+
+                                    <Grid>
+                                        <!-- lens: a round drop of glass over the background (pinned to the real background) -->
+<Border Margin="8.8" CornerRadius="21.2" Opacity="0.92" IsHitTestVisible="False"><Border.Background><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Right" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.60000,-0.96226,3.31698,2.90566" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0500" ScaleY="1.0500" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.Background></Border>
+<Border Margin="6" CornerRadius="24" BorderThickness="5.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Right" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.60000,-0.79167,3.05833,2.62500" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="0.9839" ScaleY="0.9839" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+<Border Margin="3" CornerRadius="27" BorderThickness="4.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Right" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.60000,-0.64815,2.84074,2.38889" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="0.9035" ScaleY="0.9035" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+<Border Margin="0" CornerRadius="30" BorderThickness="4.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Right" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.60000,-0.53333,2.66667,2.20000" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="0.8142" ScaleY="0.8142" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+                                        <ButtonEx x:Name="PART_ButtonMainMenu" Style="{DynamicResource ButtonTopMenu}">
+                                        <Button.Content>
+                                            <Image RenderOptions.BitmapScalingMode="Fant"
+                                                   Source="{ThemeFile 'Images/applogo_glass.png'}" />
+                                        </Button.Content>
+                                    </ButtonEx>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- ===== 5. Filters (slide in from the left) + hero info + game row ===== -->
+                            <DockPanel Grid.Row="1">
+                                <Filters x:Name="PART_ElemFilters" DockPanel.Dock="Left" Focusable="False" />
+                                <FiltersAdditional x:Name="PART_ElemFiltersAdditional" DockPanel.Dock="Left" Focusable="False" />
+                                <ContentControl x:Name="PART_ContentFilterItems" DockPanel.Dock="Left" Focusable="False" />
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />     <!-- hero info -->
+                                        <RowDefinition Height="Auto" />  <!-- section header -->
+                                        <RowDefinition Height="356" />   <!-- poster tiles -->
+                                    </Grid.RowDefinitions>
+
+                                    <!-- hero info, bottom-left -->
+                                    <StackPanel Grid.Row="0" Margin="72,0,72,18" MaxWidth="860"
+                                                HorizontalAlignment="Left" VerticalAlignment="Bottom">
+
+                                        <TextBlock Text="{Binding SelectedGame.DisplayName}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"
+                                                   FontFamily="{DynamicResource GlassFontTitle}"
+                                                   FontSize="64" FontWeight="Normal"
+                                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                   MaxHeight="160" LineHeight="78" LineStackingStrategy="BlockLineHeight">
+                                            <TextBlock.Effect>
+                                                <DropShadowEffect ShadowDepth="0" BlurRadius="28" Opacity="0.45" Color="Black" />
+                                            </TextBlock.Effect>
+                                        </TextBlock>
+
+                                        <!-- genre + tags -->
+                                        <StackPanel Orientation="Horizontal" Margin="4,6,0,0">
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="21" FontWeight="Normal"
+                                                       FontFamily="{DynamicResource GlassFont}"
+                                                       Foreground="#E6FFFFFF" VerticalAlignment="Center"
+                                                       Text="{Binding SelectedGame.Genres[0].Name}" />
+                                            <Border Style="{StaticResource OutlineTag}">
+                                                <TextBlock Style="{StaticResource OutlineTagText}" Text="{Binding SelectedGame.ReleaseYear}" />
+                                            </Border>
+                                            <Border>
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource OutlineTag}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SelectedGame.Source.Name}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding SelectedGame.Source.Name}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Style="{StaticResource OutlineTagText}" Text="{Binding SelectedGame.Source.Name}" />
+                                            </Border>
+                                            <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                                                <StackPanel.Style>
+                                                    <Style TargetType="StackPanel">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SelectedGame.IsInstalled}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Style>
+                                                <Ellipse Width="8" Height="8" Fill="#FF32D74B" VerticalAlignment="Center" Margin="0,1,7,0" />
+                                                <TextBlock Text="{DynamicResource LOCGameIsInstalledTitle}" Style="{StaticResource OutlineTagText}" />
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- description line: playtime + last played -->
+                                        <StackPanel Orientation="Horizontal" Margin="4,14,0,0">
+                                            <TextBlock Text="&#xE916;" Style="{StaticResource GlassIcon}" />
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20" Foreground="#E6FFFFFF"
+                                                       Text="{Binding SelectedGame.Playtime, Converter={StaticResource PlayTimeToStringConverter}}" />
+                                            <TextBlock Text="  ·  " Style="{DynamicResource TextBlockBaseStyle}" FontSize="20" Foreground="#99FFFFFF" />
+                                            <TextBlock Text="&#xE823;" Style="{StaticResource GlassIcon}" />
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="20" Foreground="#E6FFFFFF"
+                                                       Text="{Binding SelectedGame.LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" />
+                                        </StackPanel>
+
+                                        <!-- actions -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,26,0,0">
+                                            <Grid>
+                                                <ButtonEx x:Name="PART_ButtonPlay" Style="{DynamicResource ButtonBottomMenuPrimary}"
+                                                      Content="{DynamicResource LOCPlayGame}" />
+                                            </Grid>
+                                            <Grid>
+                                                <ButtonEx x:Name="PART_ButtonInstall" Style="{DynamicResource ButtonBottomMenuPrimary}"
+                                                      Content="{DynamicResource LOCInstallGame}" />
+                                            </Grid>
+                                            <Grid>
+                                                <ButtonEx x:Name="PART_ButtonDetails" Style="{DynamicResource ButtonBottomMenu}"
+                                                      Content="{DynamicResource LOCGameDetails}" />
+                                            </Grid>
+                                            <Grid>
+                                                <ButtonEx x:Name="PART_ButtonGameOptions" Style="{DynamicResource ButtonBottomMenu}"
+                                                      Content="{DynamicResource LOCGameOptions}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- section header -->
+                                    <Grid Grid.Row="1" Margin="72,6,72,0">
+                                        <TextBlock Text="Your Games" Style="{DynamicResource TextBlockBaseStyle}"
+                                                   FontFamily="{DynamicResource GlassFont}" FontSize="30" FontWeight="Normal"
+                                                   HorizontalAlignment="Left" />
+                                        <StackPanel x:Name="PART_ElemSearchActive" Orientation="Horizontal"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="18"
+                                                       Foreground="{DynamicResource TextBrushDark}"
+                                                       Text="{DynamicResource LOCGameListSearchResults}" Margin="0,0,8,0" />
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="18" FontWeight="Normal"
+                                                       Text="{Binding AppSettings.Fullscreen.FilterSettings.Name}" />
+                                        </StackPanel>
+                                        <TextBlock x:Name="PART_ElemExtraFilterActive"
+                                                   FontSize="18" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextBrushDark}"
+                                                   Style="{DynamicResource TextBlockBaseStyle}"
+                                                   Text="{DynamicResource LOCGameListExtraFiltered}" />
+                                    </Grid>
+
+                                    <!-- poster game row -->
+                                    <ListBoxEx x:Name="PART_ListGameItems" Grid.Row="2"
+                                               Margin="22,0,0,14"
+                                               Background="Transparent" BorderThickness="0"
+                                               FocusVisualStyle="{x:Null}"
+                                               ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                               ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                                               KeyboardNavigation.DirectionalNavigation="Once" />
+
+                                    <TextBlock Grid.Row="2" FontSize="30" FontFamily="{DynamicResource GlassFont}" FontWeight="Normal"
+                                               Text="{DynamicResource LOCNoGamesFound}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Items.Count, ElementName=PART_ListGameItems}" Value="0">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DockPanel>
+                        </Grid>
+
+                        <GameDetails x:Name="PART_ElemGameDetails"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+
+                        <GameStatus x:Name="PART_ElemGameStatus"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+
+                        <!-- ===== Startup intro: glass orb with the logo rises in, a light sweep crosses it,
+                             then it swells and dissolves into the home screen ===== -->
+                        <Grid x:Name="IntroOverlay" IsHitTestVisible="False" Background="#FF050506">
+                            <Grid.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <!-- startup sound: Freesound 853090 chime (CC0), delayed to land with the ripples -->
+                                    <SoundPlayerAction Source="{ThemeFile 'audio/startup_chime.wav'}" />
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity">
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                                                <DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" />
+                                                <EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                <DiscreteObjectKeyFrame KeyTime="0:0:2.7" Value="{x:Static Visibility.Collapsed}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Grid.Triggers>
+                            <!-- soft cool bloom behind the orb -->
+                            <Ellipse Width="1100" Height="1100" Opacity="0">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="#3378A8FF" Offset="0" />
+                                        <GradientStop Color="#14A88CFF" Offset="0.4" />
+                                        <GradientStop Color="#00050506" Offset="1" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                                <Ellipse.Triggers>
+                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.1" Duration="0:0:0.9" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                                                        <!-- ===== glass loop: back layer (ripples, tube ring, far half of the orbit) ===== -->
+                            <Grid IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1.5"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1.5"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:2.6" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Ellipse Width="150" Height="150" Stroke="#B3CFE6FF" StrokeThickness="1.5" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform /></Ellipse.RenderTransform><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:0.9" Value="0.75" /><EasingDoubleKeyFrame KeyTime="0:0:1.9" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="2.8" BeginTime="0:0:0.9" Duration="0:0:1.0"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="2.8" BeginTime="0:0:0.9" Duration="0:0:1.0"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Width="150" Height="150" Stroke="#66FFE0B8" StrokeThickness="1.5" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform /></Ellipse.RenderTransform><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:1.12" Value="0.75" /><EasingDoubleKeyFrame KeyTime="0:0:2.12" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="2.8" BeginTime="0:0:1.12" Duration="0:0:1.0"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="2.8" BeginTime="0:0:1.12" Duration="0:0:1.0"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><!-- glass tube ring: draws itself around the orb, its highlights circling --><Grid Width="214" Height="214" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform Angle="-90" /></Grid.RenderTransform><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="-90" To="300" BeginTime="0:0:0.4" Duration="0:0:2.3"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Ellipse Stroke="#5578A8FF" StrokeThickness="10" Opacity="0"><Ellipse.Effect><BlurEffect Radius="12" /></Ellipse.Effect><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.9" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Margin="0" StrokeThickness="7" StrokeDashArray="94 94" StrokeDashOffset="94" StrokeDashCap="Flat"><Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#40FFFFFF" Offset="0" /><GradientStop Color="#0DFFFFFF" Offset="0.45" /><GradientStop Color="#1A9CC8FF" Offset="0.7" /><GradientStop Color="#33FFFFFF" Offset="1" /></LinearGradientBrush></Ellipse.Stroke><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="StrokeDashOffset" From="94" To="0" BeginTime="0:0:0.4" Duration="0:0:0.85"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Margin="1" StrokeThickness="1.6" StrokeDashArray="416 416" StrokeDashOffset="416" StrokeDashCap="Flat"><Ellipse.Stroke><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#00FFFFFF" Offset="0" /><GradientStop Color="#F2FFFFFF" Offset="0.16" /><GradientStop Color="#40FFFFFF" Offset="0.32" /><GradientStop Color="#00FFFFFF" Offset="0.5" /><GradientStop Color="#99FFD9A8" Offset="0.76" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Ellipse.Stroke><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="StrokeDashOffset" From="416" To="0" BeginTime="0:0:0.4" Duration="0:0:0.85"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Margin="6" StrokeThickness="1" StrokeDashArray="640 640" StrokeDashOffset="640" StrokeDashCap="Flat"><Ellipse.Stroke><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#26FFFFFF" Offset="0" /><GradientStop Color="#08FFFFFF" Offset="0.5" /><GradientStop Color="#4DBFE0FF" Offset="1" /></LinearGradientBrush></Ellipse.Stroke><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="StrokeDashOffset" From="640" To="0" BeginTime="0:0:0.4" Duration="0:0:0.85"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse></Grid><Grid Width="360" Height="360" Opacity="0" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><TransformGroup><ScaleTransform ScaleX="0.7" ScaleY="0.7" /><ScaleTransform ScaleY="0.3" /><RotateTransform Angle="-18" /></TransformGroup></Grid.RenderTransform><Grid.Clip><RectangleGeometry Rect="0,0,360,180" /></Grid.Clip><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="0.5" BeginTime="0:0:0.55" Duration="0:0:0.5"></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Ellipse Stroke="#14FFFFFF" StrokeThickness="10" /><Ellipse StrokeThickness="3.2" RenderTransformOrigin="0.5,0.5"><Ellipse.Stroke><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#00FFFFFF" Offset="0" /><GradientStop Color="#D9FFFFFF" Offset="0.18" /><GradientStop Color="#4078A8FF" Offset="0.38" /><GradientStop Color="#14FFFFFF" Offset="0.55" /><GradientStop Color="#BFFFE0B0" Offset="0.8" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Ellipse.Stroke><Ellipse.RenderTransform><RotateTransform /></Ellipse.RenderTransform><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="-320" BeginTime="0:0:0.55" Duration="0:0:2.15"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Margin="6" Stroke="#1FFFFFFF" StrokeThickness="1" /></Grid><Grid Width="360" Height="360" Opacity="0" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><TransformGroup><ScaleTransform ScaleX="0.7" ScaleY="0.7" /><ScaleTransform ScaleY="0.3" /><RotateTransform Angle="-18" /></TransformGroup></Grid.RenderTransform><Grid.Clip><RectangleGeometry Rect="0,0,360,180" /></Grid.Clip><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="0.45" BeginTime="0:0:0.55" Duration="0:0:0.5"></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform /></Grid.RenderTransform><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="-600" BeginTime="0:0:0.6" Duration="0:0:2.1"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Ellipse Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-13,0"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFFF" Offset="0" /><GradientStop Color="#99DDEEFF" Offset="0.3" /><GradientStop Color="#00FFFFFF" Offset="1" /></RadialGradientBrush></Ellipse.Fill></Ellipse></Grid></Grid></Grid>
+                            <!-- the orb -->
+                            <Grid Width="150" Height="150" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="0.6" ScaleY="0.6" />
+                                        <TranslateTransform Y="40" />
+                                    </TransformGroup>
+                                </Grid.RenderTransform>
+                                <Grid.Triggers>
+                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.15" Duration="0:0:0.45" />
+                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
+                                                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.15" Value="0.6" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.95" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                    <DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1.35"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                </DoubleAnimationUsingKeyFrames>
+                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
+                                                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.15" Value="0.6" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.95" Value="1"><EasingDoubleKeyFrame.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                    <DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1.35"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseInOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                </DoubleAnimationUsingKeyFrames>
+                                                <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)">
+                                                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.15" Value="40" />
+                                                    <EasingDoubleKeyFrame KeyTime="0:0:0.95" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame>
+                                                </DoubleAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Grid.Triggers>
+                                <Ellipse>
+                                    <Ellipse.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#2EFFFFFF" Offset="0" />
+                                            <GradientStop Color="#0AFFFFFF" Offset="0.6" />
+                                            <GradientStop Color="#14FFFFFF" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <ContentControl Style="{DynamicResource GlassLensFX}" Tag="75" />
+                                <ContentControl Style="{DynamicResource DropletFX}" Tag="75" />
+                                <Image Source="{ThemeFile 'Images/applogo_glass.png'}" Width="84" Height="84"
+                                       RenderOptions.BitmapScalingMode="Fant" />
+                                <!-- light sweep across the glass -->
+                                <Grid IsHitTestVisible="False">
+                                    <Grid.Clip>
+                                        <EllipseGeometry Center="75,75" RadiusX="75" RadiusY="75" />
+                                    </Grid.Clip>
+                                    <Rectangle Width="46" Height="240" RenderTransformOrigin="0.5,0.5">
+                                        <Rectangle.Fill>
+                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                                <GradientStop Color="#59FFFFFF" Offset="0.5" />
+                                                <GradientStop Color="#00FFFFFF" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Rectangle.Fill>
+                                        <Rectangle.RenderTransform>
+                                            <TransformGroup>
+                                                <RotateTransform Angle="22" />
+                                                <TranslateTransform X="-170" />
+                                            </TransformGroup>
+                                        </Rectangle.RenderTransform>
+                                        <Rectangle.Triggers>
+                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)" From="-170" To="170"
+                                                                         BeginTime="0:0:0.8" Duration="0:0:0.6">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <CubicEase EasingMode="EaseInOut" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Rectangle.Triggers>
+                                    </Rectangle>
+                                </Grid>
+                                <!-- thin rim -->
+                                <Ellipse Stroke="{DynamicResource GlassBorderBrush}" StrokeThickness="1.5" />
+                            </Grid>
+                        <!-- ===== glass loop: front layer (near half of the orbit, glint, sparkles) ===== -->
+                        <Grid IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1.5"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:2.7" Value="1.5"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="Opacity"><DiscreteDoubleKeyFrame KeyTime="0:0:2.0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:2.6" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Grid Width="360" Height="360" Opacity="0" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><TransformGroup><ScaleTransform ScaleX="0.7" ScaleY="0.7" /><ScaleTransform ScaleY="0.3" /><RotateTransform Angle="-18" /></TransformGroup></Grid.RenderTransform><Grid.Clip><RectangleGeometry Rect="0,180,360,180" /></Grid.Clip><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.55" Duration="0:0:0.5"></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Ellipse Stroke="#14FFFFFF" StrokeThickness="10" /><Ellipse StrokeThickness="3.2" RenderTransformOrigin="0.5,0.5"><Ellipse.Stroke><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><GradientStop Color="#00FFFFFF" Offset="0" /><GradientStop Color="#D9FFFFFF" Offset="0.18" /><GradientStop Color="#4078A8FF" Offset="0.38" /><GradientStop Color="#14FFFFFF" Offset="0.55" /><GradientStop Color="#BFFFE0B0" Offset="0.8" /><GradientStop Color="#00FFFFFF" Offset="1" /></LinearGradientBrush></Ellipse.Stroke><Ellipse.RenderTransform><RotateTransform /></Ellipse.RenderTransform><Ellipse.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="-320" BeginTime="0:0:0.55" Duration="0:0:2.15"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Ellipse.Triggers></Ellipse><Ellipse Margin="6" Stroke="#1FFFFFFF" StrokeThickness="1" /></Grid><Grid Width="360" Height="360" Opacity="0" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><TransformGroup><ScaleTransform ScaleX="0.7" ScaleY="0.7" /><ScaleTransform ScaleY="0.3" /><RotateTransform Angle="-18" /></TransformGroup></Grid.RenderTransform><Grid.Clip><RectangleGeometry Rect="0,180,360,180" /></Grid.Clip><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.55" Duration="0:0:0.5"></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" From="0.7" To="1" BeginTime="0:0:0.55" Duration="0:0:0.8"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Grid RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform /></Grid.RenderTransform><Grid.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="-600" BeginTime="0:0:0.6" Duration="0:0:2.1"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Grid.Triggers><Ellipse Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-13,0"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFFFFFF" Offset="0" /><GradientStop Color="#99DDEEFF" Offset="0.3" /><GradientStop Color="#00FFFFFF" Offset="1" /></RadialGradientBrush></Ellipse.Fill></Ellipse></Grid></Grid><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="-162" Y="-30" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.05" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.23" Value="1.0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:1.65" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.05" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.23" Value="1.0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:1.65" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.05" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="150" Y="36" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.2" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.38" Value="0.8"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:1.8" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.2" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.38" Value="0.8"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:1.8" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.2" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="-70" Y="-108" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.35" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.53" Value="0.7"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:1.95" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.35" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.53" Value="0.7"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:1.95" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.35" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="104" Y="-88" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.5" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.68" Value="1.1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.1" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.5" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.68" Value="1.1"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.1" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.5" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="-128" Y="70" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.62" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.8" Value="0.75"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.22" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.62" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.8" Value="0.75"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.22" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.62" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="176" Y="-20" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.78" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.96" Value="0.9"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.38" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.78" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:1.96" Value="0.9"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.38" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.78" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path><Path Data="M0,-9 L1.6,-1.6 9,0 1.6,1.6 0,9 -1.6,1.6 -9,0 -1.6,-1.6Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"><Path.Effect><DropShadowEffect Color="#BFE0FF" BlurRadius="10" ShadowDepth="0" Opacity="1" /></Path.Effect><Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0" ScaleY="0" /><RotateTransform /><TranslateTransform X="20" Y="118" /></TransformGroup></Path.RenderTransform><Path.Triggers><EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.9" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:2.08" Value="0.65"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.5" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"><DiscreteDoubleKeyFrame KeyTime="0:0:1.9" Value="0" /><EasingDoubleKeyFrame KeyTime="0:0:2.08" Value="0.65"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseOut" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame><EasingDoubleKeyFrame KeyTime="0:0:2.5" Value="0"><EasingDoubleKeyFrame.EasingFunction><CubicEase EasingMode="EaseIn" /></EasingDoubleKeyFrame.EasingFunction></EasingDoubleKeyFrame></DoubleAnimationUsingKeyFrames><DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)" From="0" To="90" BeginTime="0:0:1.9" Duration="0:0:0.6"></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger></Path.Triggers></Path></Grid>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
