@@ -29,7 +29,7 @@
                             <TextBlock x:Name="Label" HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Style="{DynamicResource TextBlockBaseStyle}"
                                        FontFamily="{DynamicResource GlassFont}" FontWeight="Normal" FontSize="22"
-                                       Foreground="{TemplateBinding Foreground}" Effect="{DynamicResource GlassTextShadow}">
+                                       Foreground="{TemplateBinding Foreground}" Effect="{DynamicResource GlassTextShadow}" CacheMode="BitmapCache">
                                 <ContentPresenter />
                             </TextBlock>
                         </Border>
@@ -116,8 +116,8 @@
                           KeyboardNavigation.TabNavigation="Cycle"
                           KeyboardNavigation.ControlTabNavigation="Cycle">
 
-                        <!-- game colour glow -->
-                        <Grid ClipToBounds="True" IsHitTestVisible="False"><Grid.CacheMode><BitmapCache /></Grid.CacheMode>
+                        <!-- game colour glow (very soft, so it is drawn at quarter size) -->
+                        <Grid ClipToBounds="True" IsHitTestVisible="False"><Grid.CacheMode><BitmapCache RenderAtScale="0.25" /></Grid.CacheMode>
                             <FadeImage Source="{Binding CoverImageObjectCached}"
                                        IsBlurEnabled="True" BlurAmount="100" HighQualityBlur="True"
                                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
@@ -207,7 +207,7 @@
                                            FontFamily="{DynamicResource GlassFontTitle}"
                                            FontSize="58" FontWeight="Normal"
                                            TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                                           MaxHeight="144" LineHeight="70" LineStackingStrategy="BlockLineHeight">
+                                           MaxHeight="144" LineHeight="70" LineStackingStrategy="BlockLineHeight" CacheMode="BitmapCache">
                                     <TextBlock.Effect>
                                         <DropShadowEffect ShadowDepth="0" BlurRadius="28" Opacity="0.45" Color="Black" />
                                     </TextBlock.Effect>

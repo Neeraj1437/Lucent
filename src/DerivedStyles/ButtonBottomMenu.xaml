@@ -33,7 +33,7 @@
                                        FontFamily="{DynamicResource GlassFont}"
                                        FontWeight="Normal"
                                        FontSize="22"
-                                       Foreground="{TemplateBinding Foreground}" Effect="{DynamicResource GlassTextShadow}"
+                                       Foreground="{TemplateBinding Foreground}" Effect="{DynamicResource GlassTextShadow}" CacheMode="BitmapCache"
                                        VerticalAlignment="Center">
                                 <ContentPresenter />
                             </TextBlock>
@@ -90,7 +90,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ButtonEx">
-                    <Grid x:Name="NavWob" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
+                    <Grid x:Name="NavWob" RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
                     <Border x:Name="Bg" CornerRadius="25" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Effect="{DynamicResource GlassTextHalo}" CacheMode="BitmapCache" FontSize="21"
                                    Foreground="{TemplateBinding Foreground}"
@@ -106,8 +106,8 @@
                             <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource GlassLensRimBrush}" />
                             <Setter TargetName="Drop" Property="Visibility" Value="Visible" />
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="NavWob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.14" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
-                                <DoubleAnimation Storyboard.TargetName="NavWob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.86" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="NavWob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.07" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="7" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="NavWob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.92" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="7" /></DoubleAnimation.EasingFunction></DoubleAnimation>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">

@@ -13,7 +13,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid x:Name="Wob" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
+                    <Grid x:Name="Wob" RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache"><Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
                         <!-- glass body -->
                         <Ellipse x:Name="MainBorder" Fill="{TemplateBinding Background}" />
                         <ContentControl Style="{DynamicResource DropletFX}" Tag="30" />
@@ -84,8 +84,8 @@
                             <Setter TargetName="MainBorder" Property="Fill" Value="{DynamicResource GlassFillFocusRoundBrush}" />
                         <!-- jelly wobble on focus, same as the filter tabs -->
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.12" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
-                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.88" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1.06" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="7" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                <DoubleAnimation Storyboard.TargetName="Wob" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.92" To="1" Duration="0:0:0.7"><DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="7" /></DoubleAnimation.EasingFunction></DoubleAnimation>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">

@@ -15,7 +15,7 @@
                         <!-- ===== light bar under the focused card (stays put while the card lifts) ===== -->
                         <Border x:Name="LightBar" Width="56" Height="5" CornerRadius="2.5" Background="White"
                                 VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,-16"
-                                IsHitTestVisible="False" Opacity="0">
+                                IsHitTestVisible="False" Opacity="0" CacheMode="BitmapCache">
                             <Border.RenderTransform>
                                 <ScaleTransform x:Name="LightBarScale" ScaleX="0.4" CenterX="28" />
                             </Border.RenderTransform>
@@ -32,28 +32,40 @@
 
                             <!-- shadow the lifted card casts -->
                             <Border x:Name="LiftShadow" CornerRadius="14" Background="Black" Margin="6,16,6,-8"
-                                    IsHitTestVisible="False" Opacity="0">
+                                    IsHitTestVisible="False" Opacity="0" CacheMode="BitmapCache">
                                 <Border.Effect>
                                     <BlurEffect Radius="22" RenderingBias="Performance" />
                                 </Border.Effect>
                             </Border>
 
+                            <!-- the card face is one bitmap (the lift and its shadow sit outside it, so they never redraw it),
+                                 and the background fade behind it only has to copy it -->
+                            <Grid>
+                            <Grid.CacheMode><BitmapCache SnapsToDevicePixels="True" /></Grid.CacheMode>
                             <Border x:Name="CardMask" CornerRadius="14" Background="Black" />
                             <Grid Background="#FF1C1C20">
                                 <Grid.OpacityMask>
                                     <VisualBrush Visual="{Binding ElementName=CardMask}" />
                                 </Grid.OpacityMask>
                                 <!-- cover art -->
+                                <!-- fades in whenever its picture changes: covers load in the background, so they ease in over the dark card
+                                     instead of popping over the placeholder -->
                                 <Image x:Name="PART_ImageCover"
                                        RenderOptions.BitmapScalingMode="Fant"
                                        Stretch="UniformToFill"
-                                       VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                       VerticalAlignment="Center" HorizontalAlignment="Center"
+                                       Tag="{Binding Source, RelativeSource={RelativeSource Self}, NotifyOnTargetUpdated=True}">
+                                    <Image.Triggers>
+                                        <EventTrigger RoutedEvent="Binding.TargetUpdated"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.25"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></EventTrigger>
+                                    </Image.Triggers>
+                                </Image>
                                 <Border Background="#99000000" x:Name="BorderDarken" Visibility="Collapsed" />
                             </Grid>
 
                             <!-- glass rim -->
                             <Border CornerRadius="14" BorderThickness="1"
                                     BorderBrush="{DynamicResource GlassBorderBrush}" />
+                            </Grid>
                         </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>

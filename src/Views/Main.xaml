@@ -67,98 +67,110 @@
                                 <RowDefinition Height="Auto" />   <!-- top navigation -->
                                 <RowDefinition Height="*" />      <!-- hero info + row -->
                             </Grid.RowDefinitions>
-                            <!-- ===== 0. Lens source: hidden copy of the background (blurred fill + softly blurred art), screen-sized.
-                                 Glass shapes show it pinned 1:1 to the real background, bent at their rims like clear water/glass.
-                                 (Clipped to nothing, so it is never drawn on screen itself.) ===== -->
-                            <Canvas Grid.RowSpan="2" Width="0" Height="0" ClipToBounds="True"
-                                    HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
-                                <Grid x:Name="GlassLensSource" ClipToBounds="True"
-                                      Width="{Binding ActualWidth, ElementName=PART_ViewHost}"
-                                      Height="{Binding ActualHeight, ElementName=PART_ViewHost}">
-                                    <Grid.CacheMode><BitmapCache /></Grid.CacheMode>
-                                    <FadeImage SourceUpdateDelay="300" Source="{Binding Source, ElementName=PART_ImageBackground}"
-                                               IsBlurEnabled="True" BlurAmount="60" HighQualityBlur="True"
-                                               Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
-                                        <FadeImage.RenderTransform>
-                                            <ScaleTransform ScaleX="1.15" ScaleY="1.15" />
-                                        </FadeImage.RenderTransform>
-                                    </FadeImage>
-                                    <Border Background="#2E050506" />
-                                    <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Top">
-                                        <FadeImage SourceUpdateDelay="300" Source="{Binding Source, ElementName=PART_ImageBackground}"
-                                                   IsBlurEnabled="True" BlurAmount="3" HighQualityBlur="True"
-                                                   Width="1920" Height="1200" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center"
-                                                   RenderOptions.BitmapScalingMode="Fant">
-                                            <FadeImage.ImageOpacityMask>
-                                                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                                                    <GradientStop Color="#FF000000" Offset="0.6" />
-                                                    <GradientStop Color="#00000000" Offset="1" />
-                                                </LinearGradientBrush>
-                                            </FadeImage.ImageOpacityMask>
-                                        </FadeImage>
-                                    </Viewbox>
-                                    <!-- lens source: same scrims as the real background, so the glass is as bright as what is behind it -->
-                                    <Border IsHitTestVisible="False">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                                <GradientStop Color="#B3050506" Offset="0" />
-                                                <GradientStop Color="#4D050506" Offset="0.3" />
-                                                <GradientStop Color="#00050506" Offset="0.55" />
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                    </Border>
-                                    <Border IsHitTestVisible="False">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
-                                                <GradientStop Color="#66050506" Offset="0" />
-                                                <GradientStop Color="#00050506" Offset="0.16" />
-                                                <GradientStop Color="#00050506" Offset="0.55" />
-                                                <GradientStop Color="#8C050506" Offset="0.8" />
-                                                <GradientStop Color="#E6050506" Offset="1" />
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                    </Border>
-                                </Grid>
-                            </Canvas>
 
-                            <!-- background layers cached as one bitmap: the big blurs are drawn once per game change,
-                                 not again every time something moves on top -->
-                            <Grid Grid.RowSpan="2" IsHitTestVisible="False">
-                                <Grid.CacheMode><BitmapCache /></Grid.CacheMode>
-                            <!-- ===== 1. Ambient colour from the selected game's cover (shows when a game has no background art) ===== -->
+                            <!-- ===== Background. Also the lens source: the glass shapes show this same grid through their
+                                 VisualBrushes, pinned 1:1, so nothing is loaded or blurred twice.
+                                 The two big blurs are drawn into a quarter-size bitmap (they are soft anyway, so it looks
+                                 the same) and only the sharp art is drawn at full size. ===== -->
+                            <Grid x:Name="GlassLensSource" Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+                                <!-- empty tab: the art fades away instead of lingering and then snapping to black; it fades back with the games.
+                                     No From on the way back, so a list that refills within the same frame never flickers -->
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Items.Count, ElementName=PART_ListGameItems}" Value="0">
+                                                <DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+                                                <DataTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.ExitActions>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                            <Grid IsHitTestVisible="False">
+                                <Grid.CacheMode><BitmapCache RenderAtScale="0.25" /></Grid.CacheMode>
+                            <!-- ===== 1. Ambient colour from the selected game's cover (shows when a game has no background art).
+                                 Its huge blur is the costliest layer, and the blurred fill below covers it whenever there is
+                                 background art, so it is only switched on for games without art. ===== -->
                             <Grid Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
-                                <FadeImage x:Name="AmbientGlow" SourceUpdateDelay="300"
-                                           Source="{Binding SelectedGame.CoverImageObjectCached}"
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <FadeImage x:Name="AmbientGlow" SourceUpdateDelay="300" AnimationEnabled="False"
                                            IsBlurEnabled="True" BlurAmount="100" HighQualityBlur="True"
                                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                            RenderTransformOrigin="0.5,0.5">
                                     <FadeImage.RenderTransform>
                                         <ScaleTransform ScaleX="1.6" ScaleY="1.6" />
                                     </FadeImage.RenderTransform>
+                                    <!-- every FadeImage decodes its picture itself, so the cover is only loaded when it is shown -->
+                                    <FadeImage.Style>
+                                        <Style TargetType="FadeImage">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Source, ElementName=PART_ImageBackground}" Value="{x:Null}">
+                                                    <Setter Property="Source" Value="{Binding SelectedGame.CoverImageObjectCached}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </FadeImage.Style>
                                 </FadeImage>
                                 <Border Background="#7A050506" />
                             </Grid>
 
-                            <!-- ===== 2a. Blurred fill: the same art, enlarged and heavily blurred, covers the whole screen
-                                 so there is never a black band, whatever the art's shape or how many games there are ===== -->
+                            <!-- ===== 2a. Blurred fill: the same art, stretched over the whole screen and heavily blurred,
+                                 so there is never a black band, whatever the art's shape or how many games there are.
+                                 It reflects the hero art below (its solid top part) instead of loading the picture again:
+                                 one decode per game instead of two, and it cross-fades in step with the art. ===== -->
                             <Grid Grid.RowSpan="2" ClipToBounds="True" IsHitTestVisible="False">
-                                <FadeImage SourceUpdateDelay="300" Source="{Binding Source, ElementName=PART_ImageBackground}"
-                                           IsBlurEnabled="True" BlurAmount="60" HighQualityBlur="True"
-                                           Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
-                                    <FadeImage.RenderTransform>
+                                <Rectangle RenderTransformOrigin="0.5,0.5">
+                                    <Rectangle.Fill>
+                                        <VisualBrush Visual="{Binding ElementName=PART_ImageBackground}" Stretch="Fill"
+                                                     ViewboxUnits="RelativeToBoundingBox" Viewbox="0,0,1,0.5" />
+                                    </Rectangle.Fill>
+                                    <Rectangle.RenderTransform>
                                         <ScaleTransform ScaleX="1.15" ScaleY="1.15" />
-                                    </FadeImage.RenderTransform>
-                                </FadeImage>
+                                    </Rectangle.RenderTransform>
+                                    <Rectangle.Effect>
+                                        <BlurEffect Radius="60" KernelType="Gaussian" RenderingBias="Quality" />
+                                    </Rectangle.Effect>
+                                </Rectangle>
                                 <Border Background="#59050506" />
                             </Grid>
 
+                            </Grid>
+
+                            <!-- sharp layers: drawn directly (caching a full-size image that is cross-fading costs more than it saves) -->
+                            <Grid IsHitTestVisible="False">
+                            <!-- quick fade-in: the moment a new picture lands, its blurred copy is already behind, and the sharp art comes
+                                 into focus over it in 0.3 s. Much lighter than Playnite's own 0.5 s crossfade of two masked images -->
+                            <Grid.Triggers>
+                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HeroArt" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3">
+                                                <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Grid.Triggers>
+                            <!-- watch the two pictures inside PART_ImageBackground: these change only when a new picture is actually shown -->
+                            <FrameworkElement Visibility="Collapsed" Tag="{Binding Content.Children[0].Source, ElementName=PART_ImageBackground, NotifyOnTargetUpdated=True}" />
+                            <FrameworkElement Visibility="Collapsed" Tag="{Binding Content.Children[1].Source, ElementName=PART_ImageBackground, NotifyOnTargetUpdated=True}" />
                             <!-- ===== 2b. Hero art: the whole image, full width, pinned to the top, never cropped;
                                  its bottom melts into the blurred fill ===== -->
-                            <Viewbox Grid.RowSpan="2" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Top" IsHitTestVisible="False">
+                            <Viewbox x:Name="HeroArt" Grid.RowSpan="2" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Top" IsHitTestVisible="False">
                                 <!-- fixed 1920x1200 frame: art of any size fits the width, pinned to the top. Never let the art set
                                      the frame size: the crossfade holds two images at once and mixed sizes made it zoom and slide.
-                                     The bottom fade is per image (ImageOpacityMask), so 16:9 art melts at its own bottom edge -->
-                                <FadeImage x:Name="PART_ImageBackground" IsHitTestVisible="False"
+                                     The bottom fade is per image (ImageOpacityMask), so 16:9 art melts at its own bottom edge.
+                                     No crossfade: a fade redraws the whole glass stack every frame (2.5x the work of everything else
+                                     while scrolling) and made the background trail the selection, so the art swaps and gets a short fade-in instead -->
+                                <FadeImage x:Name="PART_ImageBackground" IsHitTestVisible="False" AnimationEnabled="False"
                                            Width="1920" Height="1200" Stretch="Uniform" VerticalAlignment="Top" HorizontalAlignment="Center"
                                            RenderOptions.BitmapScalingMode="Fant">
                                     <FadeImage.ImageOpacityMask>
@@ -191,6 +203,7 @@
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
+                            </Grid>
 
                             </Grid>
 
@@ -212,6 +225,8 @@
 <Border Margin="6" CornerRadius="32" BorderThickness="5.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.46875,1.5,2.09375" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.9369" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
 <Border Margin="3" CornerRadius="35" BorderThickness="4.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.38571,1.5,1.95714" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.8687" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
 <Border Margin="0" CornerRadius="38" BorderThickness="4.2" IsHitTestVisible="False"><Border.BorderBrush><VisualBrush Visual="{Binding ElementName=GlassLensSource}" Stretch="None" AlignmentX="Center" AlignmentY="Top" ViewportUnits="RelativeToBoundingBox" Viewport="-0.25,-0.31579,1.5,1.84211" RenderOptions.CachingHint="Cache"><VisualBrush.RelativeTransform><ScaleTransform ScaleX="1.0000" ScaleY="0.8063" CenterX="0.5" CenterY="0.5" /></VisualBrush.RelativeTransform></VisualBrush></Border.BorderBrush></Border>
+                                    <!-- the still glass layers, drawn once into one bitmap -->
+                                    <Grid IsHitTestVisible="False"><Grid.CacheMode><BitmapCache /></Grid.CacheMode>
                                     <!-- tinted glass: a light smoke, deepest behind the text, keeps white labels readable on bright art -->
                                     <Border CornerRadius="38" IsHitTestVisible="False">
                                         <Border.Background>
@@ -226,6 +241,7 @@
                                     <Border CornerRadius="38" BorderThickness="1" BorderBrush="{DynamicResource GlassBorderBrush}" />
                                     <ContentControl Style="{DynamicResource GlassLensFX}" Tag="38" />
                                     <ContentControl Style="{DynamicResource DropletFX}" Tag="38" />
+                                    </Grid>
                                     <StackPanel Orientation="Horizontal" Margin="14,0,12,0" VerticalAlignment="Center">
                                         <FilterPresetSelector x:Name="PART_FilterPresetSelector" VerticalAlignment="Center" />
                                         <ButtonEx x:Name="PART_ButtonSearch" Style="{DynamicResource NavIconButton}"
@@ -334,19 +350,32 @@
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*" />     <!-- hero info -->
                                         <RowDefinition Height="Auto" />  <!-- section header -->
-                                        <RowDefinition Height="356" />   <!-- poster tiles -->
+                                        <RowDefinition Height="0.777*" /> <!-- poster tiles: a share of the screen height, so the row grows and shrinks with any screen (356 on a 960-high screen) -->
                                     </Grid.RowDefinitions>
 
                                     <!-- hero info, bottom-left -->
-                                    <StackPanel Grid.Row="0" Margin="72,0,72,18" MaxWidth="860"
+                                    <!-- the whole panel is kept as one bitmap: it only changes when the selection does, and the background fade
+                                         redraws everything over it every frame -->
+                                    <StackPanel Grid.Row="0" Margin="72,0,72,18" MaxWidth="860" CacheMode="BitmapCache"
                                                 HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                        <!-- nothing selected (empty list): hide the whole panel instead of showing bare icons and empty tags -->
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <DataTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.ExitActions>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
 
                                         <TextBlock Text="{Binding SelectedGame.DisplayName}"
                                                    Style="{DynamicResource TextBlockBaseStyle}"
                                                    FontFamily="{DynamicResource GlassFontTitle}"
                                                    FontSize="64" FontWeight="Normal"
                                                    TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                                                   MaxHeight="160" LineHeight="78" LineStackingStrategy="BlockLineHeight">
+                                                   MaxHeight="160" LineHeight="78" LineStackingStrategy="BlockLineHeight" CacheMode="BitmapCache">
                                             <TextBlock.Effect>
                                                 <DropShadowEffect ShadowDepth="0" BlurRadius="28" Opacity="0.45" Color="Black" />
                                             </TextBlock.Effect>
@@ -426,9 +455,19 @@
 
                                     <!-- section header -->
                                     <Grid Grid.Row="1" Margin="72,6,72,0">
-                                        <TextBlock Text="Your Games" Style="{DynamicResource TextBlockBaseStyle}"
+                                        <TextBlock Text="Your Games"
                                                    FontFamily="{DynamicResource GlassFont}" FontSize="30" FontWeight="Normal"
-                                                   HorizontalAlignment="Left" />
+                                                   HorizontalAlignment="Left">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Items.Count, ElementName=PART_ListGameItems}" Value="0">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                         <StackPanel x:Name="PART_ElemSearchActive" Orientation="Horizontal"
                                                     HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="18"
@@ -444,29 +483,93 @@
                                                    Text="{DynamicResource LOCGameListExtraFiltered}" />
                                     </Grid>
 
-                                    <!-- poster game row -->
+                                    <!-- poster game row. Lucent is built for one horizontal row of 2:3 posters, so the row brings its own tile panel:
+                                         a panel marked IsItemsHost replaces the one Playnite builds from the Rows / Columns / Horizontal settings.
+                                         It looks right on a fresh install without touching any setting; the panel sizes the posters to the screen
+                                         (8 across, shrunk to fit narrow screens, capped by the row height on wide ones). Smooth scrolling still
+                                         follows the user's setting -->
                                     <ListBoxEx x:Name="PART_ListGameItems" Grid.Row="2"
                                                Margin="22,0,0,14"
                                                Background="Transparent" BorderThickness="0"
                                                FocusVisualStyle="{x:Null}"
                                                ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                                                ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                                               KeyboardNavigation.DirectionalNavigation="Once" />
+                                               KeyboardNavigation.DirectionalNavigation="Once">
+                                        <ListBoxEx.Style>
+                                            <Style TargetType="ListBoxEx">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Items.Count, RelativeSource={RelativeSource Self}}" Value="0">
+                                                        <DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+                                                        <DataTrigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.35"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.ExitActions>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ListBoxEx.Style>
+                                        <ListBoxEx.Template>
+                                            <ControlTemplate TargetType="ListBoxEx">
+                                                <ScrollViewer Focusable="False" CanContentScroll="True"
+                                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                                                    <!-- the 9 above and below keep room inside the scroll area for the light bar under the focused card and for its lift, even when the posters fill the row -->
+                                                    <FullscreenTilePanel IsItemsHost="True" Rows="1" UseHorizontalLayout="True" Margin="0,9,0,9"
+                                                         ItemAspectRatio="2:3" ItemSpacing="60"
+                                                         SmoothScrollEnabled="{Settings Fullscreen.SmoothScrolling}">
+                                                        <!-- 8 posters across, more when the screen is so wide that 8 would be taller than the row (ultrawide).
+                                                             Playnite only builds columns + 1 posters at a time, so with too few columns the rest of the row stayed
+                                                             empty and the selection could not move past the 9th game. x = row width, y = row height, and
+                                                             (y - 18) * 2 / 3 is the widest a 2:3 poster can be inside the 9 + 9 margin -->
+                                                        <FullscreenTilePanel.Columns>
+                                                            <MultiBinding Converter="{StaticResource MathConverter}"
+                                                                          ConverterParameter="Ceiling(x / ((y - 18) * 2 / 3)) &gt; 8 ? Ceiling(x / ((y - 18) * 2 / 3)) : 8">
+                                                                <Binding Path="ActualWidth" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                                <Binding Path="ActualHeight" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                            </MultiBinding>
+                                                        </FullscreenTilePanel.Columns>
+                                                    </FullscreenTilePanel>
+                                                </ScrollViewer>
+                                            </ControlTemplate>
+                                        </ListBoxEx.Template>
+                                    </ListBoxEx>
 
-                                    <TextBlock Grid.Row="2" FontSize="30" FontFamily="{DynamicResource GlassFont}" FontWeight="Normal"
-                                               Text="{DynamicResource LOCNoGamesFound}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                    <!-- empty state (nothing in this tab, search or filter): a glass orb with a controller, the message and a hint,
+                                         centred in the space the hero and the row would use. Drawn once into a bitmap -->
+                                    <StackPanel Grid.Row="0" Grid.RowSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Margin="0,0,0,90" IsHitTestVisible="False" CacheMode="BitmapCache">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Items.Count, ElementName=PART_ListGameItems}" Value="0">
                                                         <Setter Property="Visibility" Value="Visible" />
+                                                        <DataTrigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35" BeginTime="0:0:0.1"><DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></DataTrigger.EnterActions>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </StackPanel.Style>
+                                        <Grid Width="112" Height="112" HorizontalAlignment="Center">
+                                            <!-- soft cool bloom behind the orb, like the intro -->
+                                            <Ellipse Margin="-220">
+                                                <Ellipse.Fill>
+                                                    <RadialGradientBrush>
+                                                        <GradientStop Color="#2678A8FF" Offset="0" />
+                                                        <GradientStop Color="#0DA88CFF" Offset="0.45" />
+                                                        <GradientStop Color="#00050506" Offset="1" />
+                                                    </RadialGradientBrush>
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                            <Ellipse Fill="{DynamicResource GlassFillBrush}" />
+                                            <ContentControl Style="{DynamicResource DropletFX}" Tag="56" />
+                                            <ContentControl Style="{DynamicResource GlassLensFX}" Tag="56" />
+                                            <Ellipse Stroke="{DynamicResource GlassBorderBrush}" StrokeThickness="1" />
+                                            <TextBlock Text="&#xE7FC;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="44"
+                                                       Foreground="#D9FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <TextBlock Text="{DynamicResource LOCNoGamesFound}" Style="{StaticResource TextBlockBaseStyle}"
+                                                   FontFamily="{DynamicResource GlassFont}" FontSize="30" FontWeight="Normal"
+                                                   TextAlignment="Center" HorizontalAlignment="Center" Margin="0,30,0,0" />
+                                        <TextBlock Text="Try another tab, or clear the search and filters" Style="{StaticResource TextBlockBaseStyle}"
+                                                   FontSize="20" Foreground="#99FFFFFF"
+                                                   TextAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0" />
+                                    </StackPanel>
                                 </Grid>
                             </DockPanel>
                         </Grid>

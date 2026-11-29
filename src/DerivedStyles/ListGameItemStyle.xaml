@@ -5,7 +5,8 @@
                     mc:Ignorable="d">
 
     <!-- Tile container: the focused tile lifts (grows) smoothly, TV-style.
-         Card look, rim and shadow live in ListGameItemTemplate. -->
+         Card look, rim and shadow live in ListGameItemTemplate. The gap between posters is fixed (what Playnite's
+         item spacing 60 gives), so the row looks the same on a fresh install whatever the spacing setting is. -->
     <Style x:Key="ListGameItemStyle" TargetType="ListBoxItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -37,7 +38,7 @@
                         </Storyboard>
                     </ControlTemplate.Resources>
                     <Grid x:Name="TileRoot"
-                          Margin="{Settings FullscreenItemSpacingMargin}"
+                          Margin="11.25,15,11.25,15"
                           RenderTransformOrigin="0.5,0.4"
                           d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
                         <Grid.RenderTransform>

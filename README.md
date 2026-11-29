@@ -25,7 +25,7 @@ A dark, frosted-glass fullscreen theme for [Playnite](https://playnite.link).
 
 ## Install
 
-1. Download `Lucent_4eee8ae1-6ddc-4786-b9ce-26a257dafd6c_1_0.pthm` from the
+1. Download `Lucent_4eee8ae1-6ddc-4786-b9ce-26a257dafd6c_1_1.pthm` from the
    [latest release](../../releases/latest).
 2. Drag the file onto Playnite's window and confirm the install.
 3. In fullscreen mode, open **Settings → Visuals → Theme**, choose **Lucent** and restart Playnite.

@@ -1,6 +1,27 @@
 # Goes in the root of the GitHub repo. PackageUrl points at the .pthm attached to the GitHub release.
 AddonId: Lucent_4eee8ae1-6ddc-4786-b9ce-26a257dafd6c
 Packages:
+  - Version: 1.1
+    RequiredApiVersion: 2.10.0
+    ReleaseDate: 2026-11-29
+    PackageUrl: https://github.com/Neeraj1437/Lucent/releases/download/v1.1/Lucent_4eee8ae1-6ddc-4786-b9ce-26a257dafd6c_1_1.pthm
+    Changelog:
+      - Much faster on integrated graphics (Intel Iris and similar)
+      - Looks right on a fresh install, the game row is always one horizontal row of 2:3 posters sized to the screen, whatever the rows, columns or spacing settings are
+      - Backgrounds appear sooner, each picture is loaded once instead of two or three times
+      - Backgrounds no longer cross-fade, the new picture lands at once and comes into focus in 0.3 s, so it keeps up while you scroll
+      - Background blurs drawn at quarter size, same look
+      - Glass shapes reuse the background instead of a second blurred copy
+      - Nothing animates while idle, so the GPU rests (the glow on glass shapes no longer pulses)
+      - The cover glow is only drawn for games without background art
+      - Shadows on titles, buttons, keys and cards are drawn once and reused
+      - Game cards and the details view glow are cached
+      - Game info, top bar glass and each card are drawn once and reused until they change
+      - Top bar tabs and round buttons wobble a little less, and only the moving one is redrawn while it settles
+      - Cleaner empty screen when a tab, search or filter has no games (no stray icons, a glass orb with a hint)
+      - Smoother tab switches, the background, game row and game info fade out to an empty tab and back in, and covers ease in over a darker placeholder
+      - The game row now scales with the screen height, so the posters and the light bar under the focused game fit on any screen, laptops included
+      - Ultrawide screens get more posters across, so the row fills the whole width and you can scroll past the 9th game
   - Version: 1.0
     RequiredApiVersion: 2.10.0
     ReleaseDate: 2026-11-28

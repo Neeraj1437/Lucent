@@ -754,10 +754,10 @@
         <Setter Property="IsHitTestVisible" Value="False" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Tag" Value="30" />
-        <!-- the breathing crescent of light (animated by the trigger below) -->
+        <!-- the crescent of light -->
         <Setter Property="BorderBrush">
             <Setter.Value>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1" Opacity="0.8">
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#00FFFFFF" Offset="0" />
                     <GradientStop Color="#00FFFFFF" Offset="0.55" />
                     <GradientStop Color="#1FFFFFFF" Offset="0.8" />
@@ -775,33 +775,18 @@
                             <Border.CacheMode><BitmapCache /></Border.CacheMode>
                             <Border.Effect><BlurEffect Radius="1.5" /></Border.Effect>
                         </Border>
-                        <!-- crescent of focused light inside the bottom edge (breathes) -->
-                        <Border Margin="2.5" BorderThickness="3" BorderBrush="{TemplateBinding BorderBrush}"
+                        <!-- crescent of focused light inside the bottom edge, drawn once into a bitmap. It used to breathe,
+                             but any endless animation keeps the whole glass stack redrawing (8% of a big GPU while idle),
+                             so it stays still at its mid brightness -->
+                        <Border x:Name="Crescent" Margin="2.5" BorderThickness="3" BorderBrush="{TemplateBinding BorderBrush}" Opacity="0.8"
                                 CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Border.CacheMode><BitmapCache /></Border.CacheMode>
                             <Border.Effect><BlurEffect Radius="2.5" /></Border.Effect>
                         </Border>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-        <Style.Triggers>
-            <!-- the crescent breathes only while actually on screen, at 30 fps -->
-            <Trigger Property="IsVisible" Value="True">
-                <Trigger.EnterActions>
-                    <BeginStoryboard x:Name="DropletFlow">
-                        <Storyboard Timeline.DesiredFrameRate="30">
-                            <DoubleAnimation From="0.55" To="1" Duration="0:0:3.6" AutoReverse="True" RepeatBehavior="Forever"
-                                             Storyboard.TargetProperty="(ContentControl.BorderBrush).(Brush.Opacity)">
-                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
-                            </DoubleAnimation>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="DropletFlow" />
-                </Trigger.ExitActions>
-            </Trigger>
-        </Style.Triggers>
     </Style>
 
     <!-- Windows' default keyboard-focus marker is a dotted rectangle. Every control that has no focus style of its own

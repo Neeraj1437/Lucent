@@ -12,7 +12,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBoxEx">
-                    <Grid x:Name="Root" Margin="3,0,3,0" Height="48" RenderTransformOrigin="0.5,0.5">
+                    <!-- the tab is one bitmap; the wobble only scales it, so nothing is redrawn while it settles -->
+                    <Grid x:Name="Root" Margin="3,0,3,0" Height="48" RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache">
                         <Grid.RenderTransform><ScaleTransform /></Grid.RenderTransform>
                         <!-- selected state: a lighter lozenge of clear glass with its own rim -->
                         <Border x:Name="Pill" CornerRadius="24"
@@ -39,12 +40,12 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         From="1.1" To="1" Duration="0:0:0.7">
-                                            <DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction>
+                                                         From="1.06" To="1" Duration="0:0:0.7">
+                                            <DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="7" /></DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         From="0.88" To="1" Duration="0:0:0.7">
-                                            <DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="6" /></DoubleAnimation.EasingFunction>
+                                                         From="0.92" To="1" Duration="0:0:0.7">
+                                            <DoubleAnimation.EasingFunction><ElasticEase EasingMode="EaseOut" Oscillations="2" Springiness="7" /></DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                     </Storyboard>
                                 </BeginStoryboard>
